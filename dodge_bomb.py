@@ -81,11 +81,35 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
 
     return bb_imgs, bb_accs
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    移動方向に対応したこうかとん画像を生成する関数
+    引数：なし
+    戻り値：移動量タプルと画像Surfaceの辞書
+    """
+    img = pg.image.load("fig/3.png")
+    flip_img = pg.transform.flip(img, True, False)
+
+    kk_imgs = {
+        (0, 0): pg.transform.rotozoom(img, 0, 0.9),
+        (-5, 0): pg.transform.rotozoom(img, 0, 0.9),
+        (-5, -5): pg.transform.rotozoom(img, -45, 0.9),
+        (0, -5): pg.transform.rotozoom(img, -90, 0.9),
+        (5, -5): pg.transform.rotozoom(flip_img, 45, 0.9),
+        (5, 0): pg.transform.rotozoom(flip_img, 0, 0.9),
+        (5, 5): pg.transform.rotozoom(flip_img, -45, 0.9),
+        (0, 5): pg.transform.rotozoom(img, 90, 0.9),
+        (-5, 5): pg.transform.rotozoom(img, 45, 0.9),
+    }
+
+    return kk_imgs
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
     bg_img = pg.image.load("fig/pg_bg.jpg")    
-    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
+    kk_imgs = get_kk_imgs()
+    kk_img = kk_imgs[(0, 0)]
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_imgs, bb_accs = init_bb_imgs()
@@ -116,6 +140,8 @@ def main():
             sum_mv[0] -= 5
         if key_lst[pg.K_RIGHT]:
             sum_mv[0] += 5
+        kk_img = kk_imgs[tuple(sum_mv)]
+        kk_rct = kk_img.get_rect(center=kk_rct.center)
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
