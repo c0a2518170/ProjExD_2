@@ -2,6 +2,7 @@ import os
 import sys
 import random
 import time
+import math
 import pygame as pg
 
 
@@ -104,6 +105,31 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
 
     return kk_imgs
 
+def calc_orientation(
+        org: pg.Rect,
+        dst: pg.Rect,
+        current_xy: tuple[float, float]
+) -> tuple[float, float]:
+    """
+    爆弾がこうかとんに向かう移動方向を計算する関数
+    引数1：爆弾Rect
+    引数2：こうかとんRect
+    引数3：現在の速度ベクトル
+    戻り値：計算後の速度ベクトル
+    """
+    dx = dst.centerx - org.centerx
+    dy = dst.centery - org.centery
+
+    distance = math.sqrt(dx ** 2 + dy ** 2)
+
+    if distance < 300:
+        return current_xy
+
+    vx = dx / distance * math.sqrt(50)
+    vy = dy / distance * math.sqrt(50)
+
+    return vx, vy
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -149,6 +175,7 @@ def main():
         level = min(tmr // 500, 9)
         bb_img = bb_imgs[level]
         bb_rct = bb_img.get_rect(center=bb_rct.center)
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
 
         avx = vx * bb_accs[level]
         avy = vy * bb_accs[level]
