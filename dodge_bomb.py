@@ -141,7 +141,7 @@ def calc_orientation(
     # 2点の距離を計算
     distance = math.sqrt(dx ** 2 + dy ** 2)
 
-    # 距離が300px未満の場合は現在の移動方向維持
+    # 距離が300px未満の場合は現在の移動方向維持　(300にした意図は難易度を調整するため)
     if distance < 300:
         return current_xy
 
