@@ -13,6 +13,23 @@ DELTA = {
 }
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
+def check_bound(obj_rct: pg.Rect) -> tuple[bool, bool]:
+    """
+    オブジェクトが画面内にあるか判定する関数
+    引数：こうかとんRectまたは爆弾Rect
+    戻り値：横方向と縦方向の判定結果
+    画面内ならTrue、画面外ならFalse
+    """
+    yoko, tate = True, True
+
+    if obj_rct.left < 0 or WIDTH < obj_rct.right:
+        yoko = False
+
+    if obj_rct.top < 0 or HEIGHT < obj_rct.bottom:
+        tate = False
+
+    return yoko, tate
+
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -51,8 +68,16 @@ def main():
         if key_lst[pg.K_RIGHT]:
             sum_mv[0] += 5
         kk_rct.move_ip(sum_mv)
+        if check_bound(kk_rct) != (True, True):
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
         screen.blit(kk_img, kk_rct)
         bb_rct.move_ip(vx, vy)
+        yoko, tate = check_bound(bb_rct)
+        if not yoko:
+            vx = -vx
+        if not tate:
+            vy = -vy
+        bb_rct.clamp_ip(screen.get_rect())
         screen.blit(bb_img, bb_rct)
         pg.display.update()
         tmr += 1
